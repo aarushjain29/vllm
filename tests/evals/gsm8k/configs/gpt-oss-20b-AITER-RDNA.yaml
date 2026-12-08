@@ -1,0 +1,12 @@
+# GPQA forces --enforce-eager, so this is the GPT-OSS run on RDNA that goes
+# through cudagraphs and the compile-time fusion passes with aiter enabled.
+# Backends are left to automatic selection.
+model_name: "openai/gpt-oss-20b"
+# Placeholder: the MI3xx GPT-OSS config uses 0.32 (measured 0.327 on MI325X).
+# Replace with the value measured on gfx1151 and gfx1201.
+accuracy_threshold: 0.32
+num_questions: 1319
+num_fewshot: 5
+server_args: "--max-model-len 8192"
+env:
+  VLLM_ROCM_USE_AITER: "1"

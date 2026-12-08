@@ -6536,3 +6536,167 @@ steps:
   commands:
   - pytest -v -s tests/kernels/attention/test_rocm_aiter_unified_attn.py
   - pytest -v -s tests/v1/attention/test_attention_backends.py -k "test_causal_backend_correctness or test_sliding_window_backend_correctness"
+
+# DO NOT MERGE: survey steps to measure what runs, skips, fails and how long it takes on RDNA.
+
+- label: ":amd: (Strix Halo) Survey Decode 24-4-256"
+  timeout_in_minutes: 60
+  mirror_hardwares: [amdexperimental, amdproduction, amddevlab]
+  dind: false
+  agent_pool: gfx1151
+  optional: true
+  working_dir: "/vllm-workspace/"
+  commands:
+  - 'pytest -v -s -rs tests/v1/attention/test_attention_backends.py -k test_rocm_aiter_unified_decode_correctness'
+
+- label: ":amd: (R9700) Survey Decode 24-4-256"
+  timeout_in_minutes: 60
+  mirror_hardwares: [amdexperimental, amdproduction, amddevlab]
+  dind: false
+  agent_pool: gfx1201
+  optional: true
+  working_dir: "/vllm-workspace/"
+  commands:
+  - 'pytest -v -s -rs tests/v1/attention/test_attention_backends.py -k test_rocm_aiter_unified_decode_correctness'
+
+- label: ":amd: (Strix Halo) Survey Attention AITER On"
+  timeout_in_minutes: 60
+  mirror_hardwares: [amdexperimental, amdproduction, amddevlab]
+  dind: false
+  agent_pool: gfx1151
+  optional: true
+  working_dir: "/vllm-workspace/"
+  commands:
+  - 'VLLM_ROCM_USE_AITER=1 pytest -v -s -rs --durations=25 tests/kernels/attention/test_rocm_aiter_unified_attn.py'
+  - 'VLLM_ROCM_USE_AITER=1 pytest -v -s -rs --durations=25 tests/v1/attention/test_attention_backends.py -k "test_causal_backend_correctness or test_sliding_window_backend_correctness"'
+
+- label: ":amd: (R9700) Survey Attention AITER On"
+  timeout_in_minutes: 60
+  mirror_hardwares: [amdexperimental, amdproduction, amddevlab]
+  dind: false
+  agent_pool: gfx1201
+  optional: true
+  working_dir: "/vllm-workspace/"
+  commands:
+  - 'VLLM_ROCM_USE_AITER=1 pytest -v -s -rs --durations=25 tests/kernels/attention/test_rocm_aiter_unified_attn.py'
+  - 'VLLM_ROCM_USE_AITER=1 pytest -v -s -rs --durations=25 tests/v1/attention/test_attention_backends.py -k "test_causal_backend_correctness or test_sliding_window_backend_correctness"'
+
+- label: ":amd: (Strix Halo) Survey UltraQuant and Per-Token KV"
+  timeout_in_minutes: 60
+  mirror_hardwares: [amdexperimental, amdproduction, amddevlab]
+  dind: false
+  agent_pool: gfx1151
+  optional: true
+  working_dir: "/vllm-workspace/"
+  commands:
+  - 'pytest -v -s -rs --durations=25 tests/kernels/ultraquant tests/quantization/test_per_token_kv_cache.py'
+
+- label: ":amd: (R9700) Survey UltraQuant and Per-Token KV"
+  timeout_in_minutes: 60
+  mirror_hardwares: [amdexperimental, amdproduction, amddevlab]
+  dind: false
+  agent_pool: gfx1201
+  optional: true
+  working_dir: "/vllm-workspace/"
+  commands:
+  - 'pytest -v -s -rs --durations=25 tests/kernels/ultraquant tests/quantization/test_per_token_kv_cache.py'
+
+- label: ":amd: (Strix Halo) Survey Octave and RDNA HIP"
+  timeout_in_minutes: 60
+  mirror_hardwares: [amdexperimental, amdproduction, amddevlab]
+  dind: false
+  agent_pool: gfx1151
+  optional: true
+  working_dir: "/vllm-workspace/"
+  commands:
+  - 'pytest -v -s -rs --durations=25 tests/kernels/attention/test_rocm_octave.py tests/kernels/attention/test_rocm_rdna_hip.py'
+
+- label: ":amd: (R9700) Survey Octave and RDNA HIP"
+  timeout_in_minutes: 60
+  mirror_hardwares: [amdexperimental, amdproduction, amddevlab]
+  dind: false
+  agent_pool: gfx1201
+  optional: true
+  working_dir: "/vllm-workspace/"
+  commands:
+  - 'pytest -v -s -rs --durations=25 tests/kernels/attention/test_rocm_octave.py tests/kernels/attention/test_rocm_rdna_hip.py'
+
+- label: ":amd: (Strix Halo) Survey Triton Unified Attention"
+  timeout_in_minutes: 120
+  mirror_hardwares: [amdexperimental, amdproduction, amddevlab]
+  dind: false
+  agent_pool: gfx1151
+  optional: true
+  working_dir: "/vllm-workspace/"
+  commands:
+  - 'pytest -v -s -rs --durations=25 tests/kernels/attention/test_triton_unified_attention.py'
+
+- label: ":amd: (R9700) Survey Triton Unified Attention"
+  timeout_in_minutes: 120
+  mirror_hardwares: [amdexperimental, amdproduction, amddevlab]
+  dind: false
+  agent_pool: gfx1201
+  optional: true
+  working_dir: "/vllm-workspace/"
+  commands:
+  - 'pytest -v -s -rs --durations=25 tests/kernels/attention/test_triton_unified_attention.py'
+
+- label: ":amd: (Strix Halo) Survey MoE Kernels"
+  timeout_in_minutes: 120
+  mirror_hardwares: [amdexperimental, amdproduction, amddevlab]
+  dind: false
+  agent_pool: gfx1151
+  optional: true
+  working_dir: "/vllm-workspace/"
+  commands:
+  - 'pytest -v -s -rs --durations=25 tests/kernels/moe/test_moe.py tests/kernels/moe/test_gpt_oss_triton_kernels.py tests/kernels/moe/test_modular_oai_triton_moe.py'
+
+- label: ":amd: (R9700) Survey MoE Kernels"
+  timeout_in_minutes: 120
+  mirror_hardwares: [amdexperimental, amdproduction, amddevlab]
+  dind: false
+  agent_pool: gfx1201
+  optional: true
+  working_dir: "/vllm-workspace/"
+  commands:
+  - 'pytest -v -s -rs --durations=25 tests/kernels/moe/test_moe.py tests/kernels/moe/test_gpt_oss_triton_kernels.py tests/kernels/moe/test_modular_oai_triton_moe.py'
+
+- label: ":amd: (Strix Halo) Survey Linear Kernels"
+  timeout_in_minutes: 120
+  mirror_hardwares: [amdexperimental, amdproduction, amddevlab]
+  dind: false
+  agent_pool: gfx1151
+  optional: true
+  working_dir: "/vllm-workspace/"
+  commands:
+  - 'pytest -v -s -rs --durations=25 tests/kernels/quantization/test_rdna3_moe_w4a16.py tests/kernels/quantization/test_rdna3_moe_int4_int8.py tests/kernels/quantization/test_rdna3_w4a16.py tests/kernels/quantization/test_rdna3_compile_guards.py tests/kernels/quantization/test_rdna_hybrid_w4a16.py tests/kernels/quantization/test_rdna_w8a16.py tests/kernels/quantization/test_mxfp4_w4a8_rdna3.py tests/kernels/quantization/test_triton_w4a16.py tests/kernels/quantization/test_rocm_skinny_gemms.py tests/kernels/mamba/test_gdn_chunked_rocm.py'
+
+- label: ":amd: (R9700) Survey Linear Kernels"
+  timeout_in_minutes: 120
+  mirror_hardwares: [amdexperimental, amdproduction, amddevlab]
+  dind: false
+  agent_pool: gfx1201
+  optional: true
+  working_dir: "/vllm-workspace/"
+  commands:
+  - 'pytest -v -s -rs --durations=25 tests/kernels/quantization/test_rdna3_moe_w4a16.py tests/kernels/quantization/test_rdna3_moe_int4_int8.py tests/kernels/quantization/test_rdna3_w4a16.py tests/kernels/quantization/test_rdna3_compile_guards.py tests/kernels/quantization/test_rdna_hybrid_w4a16.py tests/kernels/quantization/test_rdna_w8a16.py tests/kernels/quantization/test_mxfp4_w4a8_rdna3.py tests/kernels/quantization/test_triton_w4a16.py tests/kernels/quantization/test_rocm_skinny_gemms.py tests/kernels/mamba/test_gdn_chunked_rocm.py'
+
+- label: ":amd: (Strix Halo) Survey GSM8K GPT-OSS Non-Eager AITER"
+  timeout_in_minutes: 120
+  mirror_hardwares: [amdexperimental, amdproduction, amddevlab]
+  dind: false
+  agent_pool: gfx1151
+  optional: true
+  working_dir: "/vllm-workspace/"
+  commands:
+  - 'pytest -s -v tests/evals/gsm8k/test_gsm8k_correctness.py --config-list-file=tests/evals/gsm8k/configs/models-rdna.txt'
+
+- label: ":amd: (R9700) Survey GSM8K GPT-OSS Non-Eager AITER"
+  timeout_in_minutes: 120
+  mirror_hardwares: [amdexperimental, amdproduction, amddevlab]
+  dind: false
+  agent_pool: gfx1201
+  optional: true
+  working_dir: "/vllm-workspace/"
+  commands:
+  - 'pytest -s -v tests/evals/gsm8k/test_gsm8k_correctness.py --config-list-file=tests/evals/gsm8k/configs/models-rdna.txt'
